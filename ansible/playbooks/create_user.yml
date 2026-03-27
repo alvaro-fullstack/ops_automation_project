@@ -1,0 +1,22 @@
+---
+- name: Create a new user in the system
+  hosts: local
+  become: yes # Require privilege escalation to create user
+  tasks:
+    - name: Ensure group exists
+      ansible.builtin.group:
+        name: "{{ group | default('users') }}"
+        state: present
+
+    - name: Create the user
+      ansible.builtin.user:
+        name: "{{ username }}"
+        group: "{{ group | default('users') }}"
+        shell: /bin/bash
+        home: "/home/{{ username }}"
+        create_home: yes
+        state: present
+        
+    - name: Log the creation of user for debugging
+      ansible.builtin.debug:
+        msg: "User {{ username }} has been successfully created."
